@@ -185,6 +185,14 @@ $('pdf').onclick=()=>{rep.open=false;const L=list(),old=lim;lim=1e9;draw();
 $('pi').textContent='Data: '+new Date().toLocaleDateString('sq-AL')+' | '+($('view').value=='open'?'Faturat e hapura: '+L.length+' | Borxhi: '+eur(L.reduce((a,r)=>a+debt(r),0)):'Faturat e paguara: '+L.length);
 window.print();lim=old;draw()};
 
+const sv=document.createElement('button');sv.className='pri';sv.textContent='💾 Ruaj';rep.before(sv);
+sv.onclick=async()=>{try{localStorage.setItem('fat_pc',JSON.stringify(ch));if(localStorage.getItem('fat_pc')===null)throw 0}catch(e){}
+const rows=all().filter(isOpen).map(r=>({Emri:r.e,'Nr. i Fat.':r.nr,Data:dmy(r.dt),'Njësia':r.nj,Vlera:r.v,TVSH:r.tv,Gjithsejt:r.g,Paguar:r.p,Borxhi:debt(r),'Përshkrimi':r.s,'Shënim':r.sh}));
+if(!rows.length)return $('msg').textContent='Nuk ka fatura për t’u ruajtur.';
+const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Faturat');
+await dl.save({filename:'Faturat_ruajtura.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])});
+$('msg').textContent='U ruajt kopja Faturat_ruajtura.xlsx ('+rows.length+' fatura). E gjen te Downloads.'};
+
 function local(){try{ch=JSON.parse(localStorage.getItem('fat_pc'))||{}}catch(e){}
 col={doc:id=>({set:async r=>localStorage.setItem('fat_pc',JSON.stringify({...ch,[id]:r}))})};
 $('msg').textContent='Ndryshimet ruhen në këtë shfletues, në këtë kompjuter.';draw()}
